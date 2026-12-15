@@ -63,11 +63,14 @@ v3 の prepare workflow は `RELEASE_BOT_CLIENT_ID` を必須とし、旧 `RELEA
 
 本リポジトリの開発では [Biome](https://biomejs.dev/) で YAML / JSON / Markdown 等のフォーマット・リントを行い、[Lefthook](https://github.com/evilmartians/lefthook) でコミット前・プッシュ前の品質ゲートを管理しています。
 
-1. **依存関係のインストールと Git hooks の有効化**（Bun 導入済み環境）:
+1. **Bun のインストール、依存関係のインストール、Git hooks の有効化**（Bun の版は `mise.toml`）:
 
    ```powershell
+   mise install
    bun install
    ```
+
+   `mise install` だけでは Bun は PATH に入りません。[mise の公式手順](https://mise.jdx.dev/getting-started.html#_4-activate-mise)でシェルを有効化するか、以降のコマンドの先頭に `mise exec --` を付けます（例: `mise exec -- bun install`）。Git フック（Lefthook）も `bun` を PATH から呼ぶため、コミットする開発環境では有効化を勧めます。
 
    `prepare` スクリプトにより `lefthook install` が自動実行されます。
    - `pre-commit`: 変更された YAML / JSON / Markdown / JS ファイルに対して `bunx biome check` で構文・フォーマットを検証し、`.github/workflows/*.{yml,yaml}` に対してジョブ依存（`needs`）の整合性を検証

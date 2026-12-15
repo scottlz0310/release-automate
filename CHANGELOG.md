@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bun（`.bun-version`）・Biome（`biome.json`）・Lefthook の依存設定（`package.json` / `bun.lock`）と Renovate 共有プリセットを追加し、CI および `pre-commit` フックでの YAML / JSON / Markdown 等のフォーマット・リントを Biome に一本化。あわせてワークフローのジョブ依存（`needs`）を検証するスクリプト・`bun test`（`pre-push` フックおよび CI での lcov カバレッジ計測・Codecov 送信を含む）を追加（#62）。
 
+### Changed
+
+- Bun の版を `.bun-version` から `mise.toml` に移し、CI は `oven-sh/setup-bun` の代わりに `jdx/mise-action` で Bun を入れるようにしました。開発では `mise install` が必要です。
+
 ### Removed
 
 - 上流のメンテナンス停滞に伴い、`actionlint` 一式（CI の `actionlint` ジョブ、`.github/actionlint.yaml`、`scripts/check-actionlint-workaround.sh`、`tests/actionlint-workaround.sh`、`lefthook.yml` の `actionlint` フック、関連ドキュメント記述）を撤去（#62）。
