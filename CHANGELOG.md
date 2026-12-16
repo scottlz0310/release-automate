@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 共有 lint（`scottlz0310/.github` の `workflow-lint`）を、commit 時（lefthook）と CI に導入した。ワークフローの構文と意味を検査する。
+- `.github/actionlint.yaml` を追加し、`ubuntu-26.04` を actionlint の既知のラベルにした（actionlint 1.7.12 が未知のラベルとして指摘するため。actionlint が対応したら削除する）。
 - Bun（`.bun-version`）・Biome（`biome.json`）・Lefthook の依存設定（`package.json` / `bun.lock`）と Renovate 共有プリセットを追加し、CI および `pre-commit` フックでの YAML / JSON / Markdown 等のフォーマット・リントを Biome に一本化。あわせてワークフローのジョブ依存（`needs`）を検証するスクリプト・`bun test`（`pre-push` フックおよび CI での lcov カバレッジ計測・Codecov 送信を含む）を追加（#62）。
 
 ### Changed
