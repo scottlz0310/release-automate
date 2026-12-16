@@ -1,0 +1,5 @@
+# actionlint 1.7.12 は GitHub-hosted の ubuntu-26.04 を未知のラベルとして指摘する。
+# actionlint がこのラベルを知る版に上がったら、このファイルは不要になるので削除する。
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
