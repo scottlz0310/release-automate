@@ -91,7 +91,7 @@ jobs:
         shell: pwsh
         run: |
           # renovate: datasource=nuget registryUrl=https://www.powershellgallery.com/api/v2 depName=Pester
-          Install-Module Pester -RequiredVersion 6.2.0 -Force -Scope CurrentUser
+          Install-Module Pester -RequiredVersion 6.3.0 -Force -Scope CurrentUser
 
       - name: Run Pester with coverage
         shell: pwsh
