@@ -184,7 +184,7 @@ GitHub の鍵ローテーション手順は[公式ドキュメント](https://do
 2. トリガーイベントの正確なコミット SHA (`${{ github.sha }}`) をチェックアウト（可変ブランチへの依存を排除）。
 3. コミットメッセージからタグ名（`vX.Y.Z`）を抽出。
 4. `changelog_path` から該当バージョンの変更履歴本文（Markdown）を抽出。
-5. タグ参照をコミット SHA に固定し、既存タグの解決先も確認する。同じ SHA の既存 Release は再利用し、異なる SHA は失敗する。
+5. タグ参照をコミット SHA に固定し、既存タグの解決先も確認する。作成直後で見つからない場合だけ、1・2・4 秒の間隔で読み直す。同じ SHA の既存 Release は再利用し、異なる SHA は失敗する。
 6. `gh release create --verify-tag` で Release Notes を付けて作成する。既定では公開し、`draft: true` では draft のまま残す。公開済み Release は再実行で変更しない。
 
 ### 3.3. draft Release の公開 (`reusable-finalize-release.yml`)
