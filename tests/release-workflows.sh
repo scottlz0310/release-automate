@@ -42,6 +42,12 @@ case "$1" in
         fi
       done
       echo create-tag >> "$state/calls"
+      if [[ -f "$state/tag_lag_after_create" ]]; then
+        mv "$state/tag_lag_after_create" "$state/tag_lag"
+      fi
+      if [[ -f "$state/fail_refs_after_create" ]]; then
+        mv "$state/fail_refs_after_create" "$state/fail_refs"
+      fi
       echo '{}'
     elif [[ "$1" == "repos/$GITHUB_REPOSITORY/compare/$TARGET_SHA...$RUN_SHA" ]]; then
       [[ ! -f "$state/fail_compare" ]]
@@ -56,7 +62,12 @@ case "$1" in
     elif [[ "$1" == */git/tags/cccccccccccccccccccccccccccccccccccccccc ]]; then
       printf '{"object":{"type":"commit","sha":"%s"}}\n' "$(cat "$state/tag_sha")"
     elif [[ "$1" == */git/matching-refs/tags/$tag ]]; then
-      if [[ -f "$state/tag_sha" ]]; then
+      [[ ! -f "$state/fail_refs" ]]
+      tag_lag=$(cat "$state/tag_lag" 2>/dev/null || echo 0)
+      if (( tag_lag > 0 )); then
+        printf '%s' "$((tag_lag - 1))" > "$state/tag_lag"
+        echo '[]'
+      elif [[ -f "$state/tag_sha" ]]; then
         if [[ -f "$state/annotated_tag" ]]; then
           printf '[{"ref":"refs/tags/%s","object":{"type":"tag","sha":"cccccccccccccccccccccccccccccccccccccccc"}}]\n' "$tag"
         else
@@ -160,6 +171,7 @@ chmod +x "$test_dir/bin/gh"
 cat > "$test_dir/bin/sleep" <<'MOCK'
 #!/usr/bin/env bash
 echo sleep >> "$MOCK_STATE/calls"
+echo "$1" >> "$MOCK_STATE/sleep_seconds"
 MOCK
 chmod +x "$test_dir/bin/sleep"
 
@@ -224,6 +236,41 @@ if run_publish 2>/dev/null || run_finalize 2>/dev/null; then
   echo 'Mismatched tag was accepted' >&2
   exit 1
 fi
+assert_count create-release 0
+assert_count sleep 0
+
+# 作成直後のタグが見つからないときは、間隔を延ばして読み直す。
+for lag in 1 3; do
+  reset_state
+  printf '%s' "$lag" > "$MOCK_STATE/tag_lag_after_create"
+  run_publish
+  assert_count create-tag 1
+  assert_count create-release 1
+  [[ $(cat "$MOCK_STATE/sleep_seconds") == "$(printf '%s\n' 1 2 4 | head -n "$lag")" ]]
+done
+
+# 読み直しても見つからなければ失敗し、再実行で続きから進む。
+reset_state
+printf 4 > "$MOCK_STATE/tag_lag_after_create"
+if run_publish 2>/dev/null; then
+  echo 'Missing tag was accepted' >&2
+  exit 1
+fi
+assert_count sleep 3
+assert_count create-release 0
+run_publish
+assert_count create-tag 1
+assert_count create-release 1
+
+# API のエラーは読み直さずに失敗する。
+reset_state
+touch "$MOCK_STATE/fail_refs_after_create"
+if run_publish 2>/dev/null; then
+  echo 'Tag lookup failure was ignored' >&2
+  exit 1
+fi
+assert_count create-tag 1
+assert_count sleep 0
 assert_count create-release 0
 
 # A Release with a different recorded SHA or no tag is rejected.

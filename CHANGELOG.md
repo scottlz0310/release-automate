@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Bun の版を `.bun-version` から `mise.toml` に移し、CI は `oven-sh/setup-bun` の代わりに `jdx/mise-action` で Bun を入れるようにしました。開発では `mise install` が必要です。
 
+### Fixed
+
+- publish で、作成直後のタグが API に反映される前に確認すると「見つからない」と判定し、GitHub Release を作らずに失敗することがある不具合を修正。見つからないときだけ、1・2・4 秒の間隔で読み直す。別のコミットを指すタグと API のエラーは、従来どおりすぐに失敗させる（#96）。
+
 ### Removed
 
 - 上流のメンテナンス停滞に伴い、`actionlint` 一式（CI の `actionlint` ジョブ、`.github/actionlint.yaml`、`scripts/check-actionlint-workaround.sh`、`tests/actionlint-workaround.sh`、`lefthook.yml` の `actionlint` フック、関連ドキュメント記述）を撤去（#62）。

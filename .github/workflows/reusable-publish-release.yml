@@ -113,9 +113,16 @@ jobs:
           fi
 
           verify_tag() {
-            local tag_json object_type object_sha tag_object
-            tag_json=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" |
-              jq -c --arg ref "$tag_ref" '.[] | select(.ref == $ref)')
+            local tag_json object_type object_sha tag_object delay
+            # 作成直後のタグは API への反映が遅れることがあるため、見つからないときだけ読み直す。
+            for delay in 1 2 4 0; do
+              tag_json=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" |
+                jq -c --arg ref "$tag_ref" '.[] | select(.ref == $ref)')
+              if [[ -n "$tag_json" || "$delay" == 0 ]]; then
+                break
+              fi
+              sleep "$delay"
+            done
             if [[ -z "$tag_json" ]]; then
               echo "::error::Release tag $TAG was not found"
               exit 1
