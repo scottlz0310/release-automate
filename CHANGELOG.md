@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-31
+
 ### Added
 
 - 共有 lint（`scottlz0310/.github` の `workflow-lint`）を、commit 時（lefthook）と CI に導入した。ワークフローの構文と意味を検査する。
@@ -138,7 +140,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Enforced `commit_message_prefix` check at the job level and pinned release checkout/target to trigger commit SHA in `reusable-publish-release.yml`.
 - Aligned Organization secret names in design document with workflow implementation (`RELEASE_BOT_APP_ID`, `RELEASE_BOT_PRIVATE_KEY`).
 
-[Unreleased]: https://github.com/scottlz0310/release-automate/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/scottlz0310/release-automate/compare/v3.3.1...HEAD
+[3.3.1]: https://github.com/scottlz0310/release-automate/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/scottlz0310/release-automate/compare/v3.2.1...v3.3.0
 [3.2.1]: https://github.com/scottlz0310/release-automate/compare/v3.2.0...v3.2.1
 [3.2.0]: https://github.com/scottlz0310/release-automate/compare/v3.1.0...v3.2.0
